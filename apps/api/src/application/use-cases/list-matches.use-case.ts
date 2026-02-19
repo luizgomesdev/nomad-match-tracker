@@ -1,24 +1,32 @@
-import { MatchRepository } from '../../domain/repositories/match.repository';
+import { Injectable, Inject } from '@nestjs/common';
+import type { MatchRepository } from '../../domain/repositories/match.repository';
+import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
 
-interface MatchSummary {
+export interface MatchSummary {
+    id: string;
     externalId: string;
     startedAt: Date;
     endedAt: Date | null;
     playerCount: number;
 }
 
-interface ListMatchesOutput {
+export interface ListMatchesOutput {
     matches: MatchSummary[];
     total: number;
 }
 
+@Injectable()
 export class ListMatchesUseCase {
-    constructor(private readonly matchRepository: MatchRepository) {}
+    constructor(
+        @Inject(INJECTION_TOKENS.MATCH_REPOSITORY)
+        private readonly matchRepository: MatchRepository,
+    ) {}
 
     async execute(): Promise<ListMatchesOutput> {
         const matches = await this.matchRepository.findAll();
 
         const summaries: MatchSummary[] = matches.map((match) => ({
+            id: match.id!,
             externalId: match.externalId,
             startedAt: match.startedAt,
             endedAt: match.endedAt,

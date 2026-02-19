@@ -9,15 +9,18 @@ export interface PlayerMatchStats {
 }
 
 export class Match {
+    readonly id?: string;
     readonly externalId: string;
     readonly startedAt: Date;
     endedAt: Date | null;
     private readonly killEvents: KillEvent[] = [];
 
     constructor(props: {
+        id?: string;
         externalId: string;
         startedAt: Date;
     }) {
+        this.id = props.id;
         this.externalId = props.externalId;
         this.startedAt = props.startedAt;
         this.endedAt = null;

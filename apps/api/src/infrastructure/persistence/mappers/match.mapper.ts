@@ -10,6 +10,7 @@ interface PrismaKillEvent {
 }
 
 interface PrismaMatchWithEvents {
+    id: string;
     externalId: string;
     startedAt: Date;
     endedAt: Date | null;
@@ -19,6 +20,7 @@ interface PrismaMatchWithEvents {
 export class MatchMapper {
     static toDomain(raw: PrismaMatchWithEvents): Match {
         const match = new Match({
+            id: raw.id,
             externalId: raw.externalId,
             startedAt: raw.startedAt,
         });

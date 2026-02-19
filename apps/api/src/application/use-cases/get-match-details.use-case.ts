@@ -1,12 +1,14 @@
+import { Injectable, Inject } from '@nestjs/common';
 import { MatchNotFoundError } from '../../domain/errors/match-not-found.error';
-import { MatchRepository } from '../../domain/repositories/match.repository';
+import type { MatchRepository } from '../../domain/repositories/match.repository';
 import { PlayerMatchStats } from '../../domain/entities/match';
+import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
 
-interface GetMatchDetailsInput {
+export interface GetMatchDetailsInput {
     matchId: string;
 }
 
-interface KillEventOutput {
+export interface KillEventOutput {
     timestamp: Date;
     killer: string;
     victim: string;
@@ -14,7 +16,7 @@ interface KillEventOutput {
     isWorldKill: boolean;
 }
 
-interface GetMatchDetailsOutput {
+export interface GetMatchDetailsOutput {
     externalId: string;
     startedAt: Date;
     endedAt: Date | null;
@@ -22,8 +24,12 @@ interface GetMatchDetailsOutput {
     killEvents: KillEventOutput[];
 }
 
+@Injectable()
 export class GetMatchDetailsUseCase {
-    constructor(private readonly matchRepository: MatchRepository) {}
+    constructor(
+        @Inject(INJECTION_TOKENS.MATCH_REPOSITORY)
+        private readonly matchRepository: MatchRepository,
+    ) {}
 
     async execute(input: GetMatchDetailsInput): Promise<GetMatchDetailsOutput> {
         const match = await this.matchRepository.findById(input.matchId);

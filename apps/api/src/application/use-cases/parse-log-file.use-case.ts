@@ -1,18 +1,22 @@
-import { MatchRepository } from '../../domain/repositories/match.repository';
+import { Injectable, Inject } from '@nestjs/common';
+import type { MatchRepository } from '../../domain/repositories/match.repository';
 import { LogParser } from '../../domain/services/log-parser';
+import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
 
-interface ParseLogFileInput {
+export interface ParseLogFileInput {
     fileContent: string;
 }
 
-interface ParseLogFileOutput {
+export interface ParseLogFileOutput {
     matchCount: number;
     matches: { externalId: string }[];
 }
 
+@Injectable()
 export class ParseLogFileUseCase {
     constructor(
         private readonly logParser: LogParser,
+        @Inject(INJECTION_TOKENS.MATCH_REPOSITORY)
         private readonly matchRepository: MatchRepository,
     ) {}
 

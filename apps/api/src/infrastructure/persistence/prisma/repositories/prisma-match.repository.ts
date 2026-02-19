@@ -26,22 +26,7 @@ export class PrismaMatchRepository implements MatchRepository {
 
     async saveMany(matches: Match[]): Promise<void> {
         for (const match of matches) {
-            await this.prisma.match.create({
-                data: {
-                    externalId: match.externalId,
-                    startedAt: match.startedAt,
-                    endedAt: match.endedAt,
-                    killEvents: {
-                        create: match.getKillEvents().map((event) => ({
-                            timestamp: event.timestamp,
-                            killer: event.killer,
-                            victim: event.victim,
-                            weapon: event.weapon,
-                            isWorldKill: event.isWorldKill,
-                        })),
-                    },
-                },
-            });
+            await this.save(match);
         }
     }
 

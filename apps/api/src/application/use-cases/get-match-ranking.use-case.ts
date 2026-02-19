@@ -1,19 +1,25 @@
+import { Injectable, Inject } from '@nestjs/common';
 import { MatchNotFoundError } from '../../domain/errors/match-not-found.error';
-import { MatchRepository } from '../../domain/repositories/match.repository';
+import type { MatchRepository } from '../../domain/repositories/match.repository';
 import { PlayerMatchStats } from '../../domain/entities/match';
+import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
 
-interface GetMatchRankingInput {
+export interface GetMatchRankingInput {
     matchId: string;
 }
 
-interface GetMatchRankingOutput {
+export interface GetMatchRankingOutput {
     matchId: string;
     externalId: string;
     ranking: (PlayerMatchStats & { position: number })[];
 }
 
+@Injectable()
 export class GetMatchRankingUseCase {
-    constructor(private readonly matchRepository: MatchRepository) {}
+    constructor(
+        @Inject(INJECTION_TOKENS.MATCH_REPOSITORY)
+        private readonly matchRepository: MatchRepository,
+    ) {}
 
     async execute(input: GetMatchRankingInput): Promise<GetMatchRankingOutput> {
         const match = await this.matchRepository.findById(input.matchId);
