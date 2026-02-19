@@ -104,7 +104,7 @@ O servidor sobe em `http://localhost:3000`.
 | Metodo | Rota | Descricao | Sucesso |
 |--------|------|-----------|---------|
 | POST | `/api/logs/upload` | Upload de arquivo de log (multipart, campo `file`, max 10MB) | 201 |
-| GET | `/api/matches` | Lista todas as partidas | 200 |
+| GET | `/api/matches` | Lista partidas com paginacao (`?page=1&limit=10`) | 200 |
 | GET | `/api/matches/:id` | Detalhes de uma partida (ranking, kill events, awards) | 200 |
 | GET | `/api/matches/:id/ranking` | Ranking de uma partida especifica | 200 |
 | GET | `/api/matches/ranking/global` | Ranking global agregado de todas as partidas | 200 |
@@ -156,10 +156,10 @@ curl -X POST http://localhost:3000/api/logs/upload \
 }
 ```
 
-### Listar partidas
+### Listar partidas (com paginacao)
 
 ```bash
-curl http://localhost:3000/api/matches
+curl http://localhost:3000/api/matches?page=1&limit=2
 ```
 
 ```json
@@ -171,11 +171,15 @@ curl http://localhost:3000/api/matches
             "externalId": "11348965",
             "startedAt": "2024-01-01T12:00:00.000Z",
             "endedAt": "2024-01-01T12:30:00.000Z",
-            "playerCount": 5,
-            "killCount": 42
+            "playerCount": 5
         }
     ],
-    "meta": { "total": 3 }
+    "meta": {
+        "total": 3,
+        "page": 1,
+        "limit": 2,
+        "totalPages": 2
+    }
 }
 ```
 
@@ -333,3 +337,9 @@ O driver adapter do Prisma 7 permite controle direto sobre o pool de conexoes vi
 - [x] Kill streak (maior sequencia de kills sem morrer)
 - [x] Arma preferida por jogador
 - [x] Awards: **Frenzy** (5+ kills em 60 segundos) e **Undefeated** (vencedor com 0 mortes)
+
+---
+
+## Roadmap
+
+O plano completo de construcao, decisoes tomadas e melhorias futuras esta documentado no [`.todo.md`](.todo.md).
