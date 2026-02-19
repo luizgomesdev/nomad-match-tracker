@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:3000
+
+### Upload log file
+POST {{baseUrl}}/api/logs/upload
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test-log.txt"
+Content-Type: text/plain
+
+< ./test/fixtures/test-log.txt
+--boundary--
+
+### List all matches
+GET {{baseUrl}}/api/matches
+
+### Get match details (replace with a real ID)
+@matchId = 0431ad60-4ed8-40e5-ab0d-e8ce6cb3ddfe
+GET {{baseUrl}}/api/matches/{{matchId}}
+
+### Get match ranking
+GET {{baseUrl}}/api/matches/{{matchId}}/ranking
+
+### Get global ranking
+GET {{baseUrl}}/api/matches/ranking/global
+
+### Error: match not found (404)
+GET {{baseUrl}}/api/matches/00000000-0000-0000-0000-000000000000
+
+### Error: upload without file (400)
+POST {{baseUrl}}/api/logs/upload

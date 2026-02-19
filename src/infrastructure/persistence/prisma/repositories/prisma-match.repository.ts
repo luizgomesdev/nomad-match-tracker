@@ -4,24 +4,37 @@ import { MatchRepository } from '../../../../domain/repositories/match.repositor
 import { Match } from '../../../../domain/entities/match';
 import { MatchMapper } from '../../mappers/match.mapper';
 import { KillEventMapper } from '../../mappers/kill-event.mapper';
+import { DuplicateMatchError } from '../../../../domain/errors/duplicate-match.error';
 
 @Injectable()
 export class PrismaMatchRepository implements MatchRepository {
     constructor(private readonly prisma: PrismaService) {}
 
     async save(match: Match): Promise<void> {
-        await this.prisma.match.create({
-            data: {
-                externalId: match.externalId,
-                startedAt: match.startedAt,
-                endedAt: match.endedAt,
-                killEvents: {
-                    create: match.getKillEvents().map((event) =>
-                        KillEventMapper.toPrisma(event),
-                    ),
+        try {
+            await this.prisma.match.create({
+                data: {
+                    externalId: match.externalId,
+                    startedAt: match.startedAt,
+                    endedAt: match.endedAt,
+                    killEvents: {
+                        create: match.getKillEvents().map((event) =>
+                            KillEventMapper.toPrisma(event),
+                        ),
+                    },
                 },
-            },
-        });
+            });
+        } catch (error: unknown) {
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                (error as { code: string }).code === 'P2002'
+            ) {
+                throw new DuplicateMatchError(match.externalId);
+            }
+            throw error;
+        }
     }
 
     async saveMany(matches: Match[]): Promise<void> {
