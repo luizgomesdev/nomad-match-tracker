@@ -10,9 +10,19 @@ export interface MatchSummary {
     playerCount: number;
 }
 
+export interface ListMatchesInput {
+    page?: number;
+    limit?: number;
+}
+
 export interface ListMatchesOutput {
     matches: MatchSummary[];
-    total: number;
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    };
 }
 
 @Injectable()
@@ -22,8 +32,12 @@ export class ListMatchesUseCase {
         private readonly matchRepository: MatchRepository,
     ) {}
 
-    async execute(): Promise<ListMatchesOutput> {
-        const matches = await this.matchRepository.findAll();
+    async execute(input?: ListMatchesInput): Promise<ListMatchesOutput> {
+        const page = input?.page ?? 1;
+        const limit = input?.limit ?? 10;
+        const skip = (page - 1) * limit;
+
+        const { matches, total } = await this.matchRepository.findAll({ skip, take: limit });
 
         const summaries: MatchSummary[] = matches.map((match) => ({
             id: match.id!,
@@ -35,7 +49,12 @@ export class ListMatchesUseCase {
 
         return {
             matches: summaries,
-            total: summaries.length,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit),
+            },
         };
     }
 }

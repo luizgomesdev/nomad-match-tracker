@@ -21,7 +21,7 @@ export class GetGlobalRankingUseCase {
     ) {}
 
     async execute(): Promise<GetGlobalRankingOutput> {
-        const matches = await this.matchRepository.findAll();
+        const { matches } = await this.matchRepository.findAll();
 
         const statsMap = new Map<string, GlobalPlayerStats>();
 

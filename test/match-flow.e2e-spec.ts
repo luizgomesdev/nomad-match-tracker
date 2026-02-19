@@ -52,7 +52,7 @@ describe('Match Flow (e2e)', () => {
 
             expect(response.body.statusCode).toBe(200);
             expect(response.body.data).toEqual([]);
-            expect(response.body.meta.total).toBe(0);
+            expect(response.body.meta).toEqual({ total: 0, page: 1, limit: 10, totalPages: 0 });
         });
 
         it('should return 200 with 3 matches after upload', async () => {
@@ -66,7 +66,28 @@ describe('Match Flow (e2e)', () => {
 
             expect(response.body.statusCode).toBe(200);
             expect(response.body.data).toHaveLength(3);
-            expect(response.body.meta.total).toBe(3);
+            expect(response.body.meta).toEqual({ total: 3, page: 1, limit: 10, totalPages: 1 });
+        });
+
+        it('should paginate results with page and limit query params', async () => {
+            await request(app.getHttpServer())
+                .post('/api/logs/upload')
+                .attach('file', Buffer.from(logFixture), 'log.txt');
+
+            const response = await request(app.getHttpServer())
+                .get('/api/matches?page=1&limit=2')
+                .expect(200);
+
+            expect(response.body.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(2);
+            expect(response.body.meta).toEqual({ total: 3, page: 1, limit: 2, totalPages: 2 });
+
+            const page2 = await request(app.getHttpServer())
+                .get('/api/matches?page=2&limit=2')
+                .expect(200);
+
+            expect(page2.body.data).toHaveLength(1);
+            expect(page2.body.meta).toEqual({ total: 3, page: 2, limit: 2, totalPages: 2 });
         });
     });
 

@@ -28,7 +28,7 @@ describe('GetGlobalRankingUseCase', () => {
         match2.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'AK47' }));
         match2.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Nick', victim: 'Roman', weapon: 'M16' }));
 
-        mockRepository.findAll.mockResolvedValue([match1, match2]);
+        mockRepository.findAll.mockResolvedValue({ matches: [match1, match2], total: 2 });
 
         const result = await useCase.execute();
 
@@ -51,7 +51,7 @@ describe('GetGlobalRankingUseCase', () => {
         // Add a death to Beta so tiebreaker kicks in
         match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Charlie', victim: 'Beta', weapon: 'AK47' }));
 
-        mockRepository.findAll.mockResolvedValue([match]);
+        mockRepository.findAll.mockResolvedValue({ matches: [match], total: 1 });
 
         const result = await useCase.execute();
 
@@ -62,7 +62,7 @@ describe('GetGlobalRankingUseCase', () => {
     });
 
     it('should return empty ranking when no matches exist', async () => {
-        mockRepository.findAll.mockResolvedValue([]);
+        mockRepository.findAll.mockResolvedValue({ matches: [], total: 0 });
 
         const result = await useCase.execute();
 
@@ -74,7 +74,7 @@ describe('GetGlobalRankingUseCase', () => {
         match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'A', victim: 'B', weapon: 'M16' }));
         match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'A', victim: 'C', weapon: 'M16' }));
 
-        mockRepository.findAll.mockResolvedValue([match]);
+        mockRepository.findAll.mockResolvedValue({ matches: [match], total: 1 });
 
         const result = await useCase.execute();
 
