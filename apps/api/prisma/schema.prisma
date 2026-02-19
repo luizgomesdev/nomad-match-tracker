@@ -1,14 +1,37 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+    provider = "prisma-client"
+    output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
+}
+
+model Match {
+    id         String      @id @default(uuid())
+    externalId String      @unique @map("external_id")
+    startedAt  DateTime    @map("started_at")
+    endedAt    DateTime?   @map("ended_at")
+    createdAt  DateTime    @default(now()) @map("created_at")
+    updatedAt  DateTime    @updatedAt @map("updated_at")
+
+    killEvents KillEvent[]
+
+    @@map("matches")
+}
+
+model KillEvent {
+    id          String   @id @default(uuid())
+    matchId     String   @map("match_id")
+    timestamp   DateTime
+    killer      String
+    victim      String
+    weapon      String
+    isWorldKill Boolean  @default(false) @map("is_world_kill")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+    @@index([matchId])
+    @@map("kill_events")
 }
