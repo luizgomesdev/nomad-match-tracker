@@ -55,9 +55,9 @@ describe('LogParser', () => {
         const matches = parser.parse(log);
         const stats = matches[0].getPlayerStats();
 
-        expect(stats[0]).toEqual({ playerName: 'Roman', kills: 2, deaths: 0 });
-        expect(stats[1]).toEqual({ playerName: 'Bryan', kills: 1, deaths: 0 });
-        expect(stats[2]).toEqual({ playerName: 'Marcus', kills: 1, deaths: 3 });
+        expect(stats[0]).toEqual({ playerName: 'Roman', kills: 2, deaths: 0, preferredWeapon: 'M16' });
+        expect(stats[1]).toEqual({ playerName: 'Bryan', kills: 1, deaths: 0, preferredWeapon: 'AK47' });
+        expect(stats[2]).toEqual({ playerName: 'Marcus', kills: 1, deaths: 3, preferredWeapon: 'AK47' });
     });
 
     it('should return empty array for empty input', () => {

@@ -2,10 +2,17 @@ import { KillEvent } from './kill-event';
 
 const MAX_PLAYERS_PER_MATCH = 20;
 
+interface PlayerStatsAccumulator {
+    kills: number;
+    deaths: number;
+    weaponKills: Map<string, number>;
+}
+
 export interface PlayerMatchStats {
     playerName: string;
     kills: number;
     deaths: number;
+    preferredWeapon: string | null;
 }
 
 export class Match {
@@ -61,11 +68,11 @@ export class Match {
     }
 
     getPlayerStats(): PlayerMatchStats[] {
-        const statsMap = new Map<string, { kills: number; deaths: number }>();
+        const statsMap = new Map<string, PlayerStatsAccumulator>();
 
         // Initialize all players with 0 kills and 0 deaths
         for (const name of this.getPlayerNames()) {
-            statsMap.set(name, { kills: 0, deaths: 0 });
+            statsMap.set(name, { kills: 0, deaths: 0, weaponKills: new Map() });
         }
 
         for (const event of this.killEvents) {
@@ -76,15 +83,31 @@ export class Match {
             if (!event.isWorldKill) {
                 const killerStats = statsMap.get(event.killer)!;
                 killerStats.kills += 1;
+
+                const currentCount = killerStats.weaponKills.get(event.weapon) ?? 0;
+                killerStats.weaponKills.set(event.weapon, currentCount + 1);
             }
         }
 
         return Array.from(statsMap.entries())
-            .map(([playerName, stats]) => ({
-                playerName,
-                kills: stats.kills,
-                deaths: stats.deaths,
-            }))
+            .map(([playerName, stats]) => {
+                let preferredWeapon: string | null = null;
+                let maxKills = 0;
+
+                for (const [weapon, count] of stats.weaponKills) {
+                    if (count > maxKills) {
+                        maxKills = count;
+                        preferredWeapon = weapon;
+                    }
+                }
+
+                return {
+                    playerName,
+                    kills: stats.kills,
+                    deaths: stats.deaths,
+                    preferredWeapon,
+                };
+            })
             .sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
     }
 

@@ -89,16 +89,16 @@ describe('Match', () => {
 
             const stats = match.getPlayerStats();
 
-            // Roman: 2 kills, 0 deaths
-            expect(stats[0]).toEqual({ playerName: 'Roman', kills: 2, deaths: 0 });
-            // Bryan: 1 kill, 0 deaths
-            expect(stats[1]).toEqual({ playerName: 'Bryan', kills: 1, deaths: 0 });
-            // Marcus: 1 kill, 3 deaths
-            expect(stats[2]).toEqual({ playerName: 'Marcus', kills: 1, deaths: 3 });
-            // Jhon: 0 kills, 1 death
-            expect(stats[3]).toEqual({ playerName: 'Jhon', kills: 0, deaths: 1 });
-            // Bryian: 0 kills, 1 death
-            expect(stats[4]).toEqual({ playerName: 'Bryian', kills: 0, deaths: 1 });
+            // Roman: 2 kills, 0 deaths, preferred M16
+            expect(stats[0]).toEqual({ playerName: 'Roman', kills: 2, deaths: 0, preferredWeapon: 'M16' });
+            // Bryan: 1 kill, 0 deaths, preferred AK47
+            expect(stats[1]).toEqual({ playerName: 'Bryan', kills: 1, deaths: 0, preferredWeapon: 'AK47' });
+            // Marcus: 1 kill, 3 deaths, preferred AK47
+            expect(stats[2]).toEqual({ playerName: 'Marcus', kills: 1, deaths: 3, preferredWeapon: 'AK47' });
+            // Jhon: 0 kills, 1 death, no preferred weapon
+            expect(stats[3]).toEqual({ playerName: 'Jhon', kills: 0, deaths: 1, preferredWeapon: null });
+            // Bryian: 0 kills, 1 death, no preferred weapon
+            expect(stats[4]).toEqual({ playerName: 'Bryian', kills: 0, deaths: 1, preferredWeapon: null });
         });
 
         it('should not count world kills as frags', () => {
@@ -106,7 +106,38 @@ describe('Match', () => {
 
             const stats = match.getPlayerStats();
 
-            expect(stats[0]).toEqual({ playerName: 'Nick', kills: 0, deaths: 1 });
+            expect(stats[0]).toEqual({ playerName: 'Nick', kills: 0, deaths: 1, preferredWeapon: null });
+        });
+
+        it('should return preferredWeapon as the weapon with most kills', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'AK47' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const stats = match.getPlayerStats();
+            const roman = stats.find((s) => s.playerName === 'Roman')!;
+
+            expect(roman.preferredWeapon).toBe('M16');
+        });
+
+        it('should return preferredWeapon null for player with no kills', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'Nick', weapon: 'DROWN' }));
+
+            const stats = match.getPlayerStats();
+            const nick = stats.find((s) => s.playerName === 'Nick')!;
+
+            expect(nick.preferredWeapon).toBeNull();
+        });
+
+        it('should return first weapon found when there is a tie', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'AK47' }));
+
+            const stats = match.getPlayerStats();
+            const roman = stats.find((s) => s.playerName === 'Roman')!;
+
+            // Both weapons have 1 kill, should return the first one encountered
+            expect(roman.preferredWeapon).toBe('M16');
         });
 
         it('should sort by kills desc, then deaths asc', () => {
