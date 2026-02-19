@@ -1,0 +1,141 @@
+import { Match } from './match';
+import { KillEvent } from './kill-event';
+
+describe('Match', () => {
+    let match: Match;
+
+    beforeEach(() => {
+        match = new Match({
+            externalId: '11348961',
+            startedAt: new Date(2020, 3, 24, 16, 14, 22),
+        });
+    });
+
+    it('should create a match with basic properties', () => {
+        expect(match.externalId).toBe('11348961');
+        expect(match.endedAt).toBeNull();
+    });
+
+    it('should add kill events', () => {
+        match.addKillEvent(new KillEvent({
+            timestamp: new Date(2020, 3, 24, 16, 26, 12),
+            killer: 'Roman',
+            victim: 'Marcus',
+            weapon: 'M16',
+        }));
+
+        expect(match.getKillEvents()).toHaveLength(1);
+    });
+
+    it('should end a match', () => {
+        const endDate = new Date(2020, 3, 24, 20, 19, 22);
+        match.end(endDate);
+
+        expect(match.endedAt).toEqual(endDate);
+    });
+
+    it('should collect unique player names', () => {
+        match.addKillEvent(new KillEvent({
+            timestamp: new Date(),
+            killer: 'Roman',
+            victim: 'Marcus',
+            weapon: 'M16',
+        }));
+        match.addKillEvent(new KillEvent({
+            timestamp: new Date(),
+            killer: 'WORLD',
+            victim: 'Marcus',
+            weapon: 'DROWN',
+        }));
+
+        const players = match.getPlayerNames();
+
+        expect(players).toContain('Roman');
+        expect(players).toContain('Marcus');
+        expect(players).not.toContain('WORLD');
+        expect(players).toHaveLength(2);
+    });
+
+    it('should throw error when exceeding 20 players', () => {
+        // Add 20 unique players
+        for (let i = 0; i < 10; i++) {
+            match.addKillEvent(new KillEvent({
+                timestamp: new Date(),
+                killer: `Player${i}`,
+                victim: `Player${i + 10}`,
+                weapon: 'M16',
+            }));
+        }
+
+        // 21st player should throw
+        expect(() => {
+            match.addKillEvent(new KillEvent({
+                timestamp: new Date(),
+                killer: 'Player99',
+                victim: 'Player0',
+                weapon: 'M16',
+            }));
+        }).toThrow('Match cannot have more than 20 players');
+    });
+
+    describe('getPlayerStats', () => {
+        it('should calculate frags and deaths correctly', () => {
+            // Reproducing match 11348961 from the test spec
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Marcus', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Marcus', victim: 'Jhon', weapon: 'AK47' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Bryian', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Bryan', victim: 'Marcus', weapon: 'AK47' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'Marcus', weapon: 'DROWN' }));
+
+            const stats = match.getPlayerStats();
+
+            // Roman: 2 kills, 0 deaths
+            expect(stats[0]).toEqual({ playerName: 'Roman', kills: 2, deaths: 0 });
+            // Bryan: 1 kill, 0 deaths
+            expect(stats[1]).toEqual({ playerName: 'Bryan', kills: 1, deaths: 0 });
+            // Marcus: 1 kill, 3 deaths
+            expect(stats[2]).toEqual({ playerName: 'Marcus', kills: 1, deaths: 3 });
+            // Jhon: 0 kills, 1 death
+            expect(stats[3]).toEqual({ playerName: 'Jhon', kills: 0, deaths: 1 });
+            // Bryian: 0 kills, 1 death
+            expect(stats[4]).toEqual({ playerName: 'Bryian', kills: 0, deaths: 1 });
+        });
+
+        it('should not count world kills as frags', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'Nick', weapon: 'DROWN' }));
+
+            const stats = match.getPlayerStats();
+
+            expect(stats[0]).toEqual({ playerName: 'Nick', kills: 0, deaths: 1 });
+        });
+
+        it('should sort by kills desc, then deaths asc', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'A', victim: 'C', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'B', victim: 'C', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'A', weapon: 'DROWN' }));
+
+            const stats = match.getPlayerStats();
+
+            // A and B both have 1 kill, but A has 1 death and B has 0
+            expect(stats[0].playerName).toBe('B');
+            expect(stats[1].playerName).toBe('A');
+        });
+    });
+
+    describe('getWinner', () => {
+        it('should return the player with most kills', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Marcus', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Marcus', victim: 'Nick', weapon: 'AK47' }));
+
+            const winner = match.getWinner();
+
+            expect(winner?.playerName).toBe('Roman');
+            expect(winner?.kills).toBe(2);
+        });
+
+        it('should return null for a match with no kills', () => {
+            expect(match.getWinner()).toBeNull();
+        });
+    });
+});
