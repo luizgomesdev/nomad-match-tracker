@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Prisma
+prisma/*.db
+
+# Logs
+*.log
+
+# Docker volumes
+postgres_data/
+
+# Claude
+CLAUDE.md
