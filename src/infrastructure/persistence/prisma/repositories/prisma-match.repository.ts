@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
-import { MatchRepository } from '../../../../domain/repositories/match.repository';
+import { MatchRepository, FindAllOptions, FindAllResult } from '../../../../domain/repositories/match.repository';
 import { Match } from '../../../../domain/entities/match';
 import { MatchMapper } from '../../mappers/match.mapper';
 import { KillEventMapper } from '../../mappers/kill-event.mapper';
@@ -11,8 +11,20 @@ export class PrismaMatchRepository implements MatchRepository {
     constructor(private readonly prisma: PrismaService) {}
 
     async save(match: Match): Promise<void> {
+        await this.createMatch(this.prisma, match);
+    }
+
+    async saveMany(matches: Match[]): Promise<void> {
+        await this.prisma.$transaction(async (tx) => {
+            for (const match of matches) {
+                await this.createMatch(tx, match);
+            }
+        });
+    }
+
+    private async createMatch(client: Pick<PrismaService, 'match'>, match: Match): Promise<void> {
         try {
-            await this.prisma.match.create({
+            await client.match.create({
                 data: {
                     externalId: match.externalId,
                     startedAt: match.startedAt,
@@ -34,12 +46,6 @@ export class PrismaMatchRepository implements MatchRepository {
                 throw new DuplicateMatchError(match.externalId);
             }
             throw error;
-        }
-    }
-
-    async saveMany(matches: Match[]): Promise<void> {
-        for (const match of matches) {
-            await this.save(match);
         }
     }
 
@@ -65,12 +71,17 @@ export class PrismaMatchRepository implements MatchRepository {
         return MatchMapper.toDomain(raw);
     }
 
-    async findAll(): Promise<Match[]> {
-        const raw = await this.prisma.match.findMany({
-            include: { killEvents: { orderBy: { timestamp: 'asc' } } },
-            orderBy: { startedAt: 'desc' },
-        });
+    async findAll(options?: FindAllOptions): Promise<FindAllResult> {
+        const [raw, total] = await Promise.all([
+            this.prisma.match.findMany({
+                include: { killEvents: { orderBy: { timestamp: 'asc' } } },
+                orderBy: { startedAt: 'desc' },
+                skip: options?.skip,
+                take: options?.take,
+            }),
+            this.prisma.match.count(),
+        ]);
 
-        return raw.map(MatchMapper.toDomain);
+        return { matches: raw.map(MatchMapper.toDomain), total };
     }
 }
