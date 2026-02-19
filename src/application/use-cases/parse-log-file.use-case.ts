@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import type { MatchRepository } from '../../domain/repositories/match.repository';
 import { LogParser } from '../../domain/services/log-parser';
-import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
+import { INJECTION_TOKENS } from '../../domain/di/injection-tokens';
 
 export interface ParseLogFileInput {
     fileContent: string;

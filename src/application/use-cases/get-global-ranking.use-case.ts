@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import type { MatchRepository } from '../../domain/repositories/match.repository';
-import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
+import { INJECTION_TOKENS } from '../../domain/di/injection-tokens';
 
 export interface GlobalPlayerStats {
     playerName: string;

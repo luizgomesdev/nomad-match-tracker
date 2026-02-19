@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { MatchNotFoundError } from '../../domain/errors/match-not-found.error';
 import type { MatchRepository } from '../../domain/repositories/match.repository';
 import { PlayerMatchStats } from '../../domain/entities/match';
-import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
+import { INJECTION_TOKENS } from '../../domain/di/injection-tokens';
 
 export interface GetMatchRankingInput {
     matchId: string;

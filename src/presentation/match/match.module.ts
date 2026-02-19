@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MatchController } from './match.controller';
-import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
+import { INJECTION_TOKENS } from '../../domain/di/injection-tokens';
 import { PrismaMatchRepository } from '../../infrastructure/persistence/prisma/repositories/prisma-match.repository';
 import { ListMatchesUseCase } from '../../application/use-cases/list-matches.use-case';
 import { GetMatchDetailsUseCase } from '../../application/use-cases/get-match-details.use-case';

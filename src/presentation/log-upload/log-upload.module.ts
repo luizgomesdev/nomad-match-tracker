@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { LogUploadController } from './log-upload.controller';
-import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
+import { INJECTION_TOKENS } from '../../domain/di/injection-tokens';
 import { PrismaMatchRepository } from '../../infrastructure/persistence/prisma/repositories/prisma-match.repository';
 import { ParseLogFileUseCase } from '../../application/use-cases/parse-log-file.use-case';
 import { LogParser } from '../../domain/services/log-parser';
