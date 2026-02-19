@@ -6,6 +6,8 @@ interface PlayerStatsAccumulator {
     kills: number;
     deaths: number;
     weaponKills: Map<string, number>;
+    currentStreak: number;
+    maxStreak: number;
 }
 
 export interface PlayerMatchStats {
@@ -13,6 +15,7 @@ export interface PlayerMatchStats {
     kills: number;
     deaths: number;
     preferredWeapon: string | null;
+    killStreak: number;
 }
 
 export class Match {
@@ -72,17 +75,23 @@ export class Match {
 
         // Initialize all players with 0 kills and 0 deaths
         for (const name of this.getPlayerNames()) {
-            statsMap.set(name, { kills: 0, deaths: 0, weaponKills: new Map() });
+            statsMap.set(name, { kills: 0, deaths: 0, weaponKills: new Map(), currentStreak: 0, maxStreak: 0 });
         }
 
         for (const event of this.killEvents) {
             const victimStats = statsMap.get(event.victim)!;
             victimStats.deaths += 1;
+            victimStats.currentStreak = 0;
 
             // WORLD kills don't count as frags
             if (!event.isWorldKill) {
                 const killerStats = statsMap.get(event.killer)!;
                 killerStats.kills += 1;
+                killerStats.currentStreak += 1;
+
+                if (killerStats.currentStreak > killerStats.maxStreak) {
+                    killerStats.maxStreak = killerStats.currentStreak;
+                }
 
                 const currentCount = killerStats.weaponKills.get(event.weapon) ?? 0;
                 killerStats.weaponKills.set(event.weapon, currentCount + 1);
@@ -106,6 +115,7 @@ export class Match {
                     kills: stats.kills,
                     deaths: stats.deaths,
                     preferredWeapon,
+                    killStreak: stats.maxStreak,
                 };
             })
             .sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);

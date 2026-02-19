@@ -28,8 +28,8 @@ describe('GetMatchRankingUseCase', () => {
         const result = await useCase.execute({ matchId: 'some-uuid' });
 
         expect(result.ranking).toHaveLength(2);
-        expect(result.ranking[0]).toEqual({ playerName: 'Roman', kills: 1, deaths: 0, preferredWeapon: 'M16', position: 1 });
-        expect(result.ranking[1]).toEqual({ playerName: 'Nick', kills: 0, deaths: 1, preferredWeapon: null, position: 2 });
+        expect(result.ranking[0]).toEqual({ playerName: 'Roman', kills: 1, deaths: 0, preferredWeapon: 'M16', killStreak: 1, position: 1 });
+        expect(result.ranking[1]).toEqual({ playerName: 'Nick', kills: 0, deaths: 1, preferredWeapon: null, killStreak: 0, position: 2 });
     });
 
     it('should throw MatchNotFoundError when match does not exist', async () => {

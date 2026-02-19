@@ -33,7 +33,7 @@ export class PrismaMatchRepository implements MatchRepository {
     async findById(id: string): Promise<Match | null> {
         const raw = await this.prisma.match.findUnique({
             where: { id },
-            include: { killEvents: true },
+            include: { killEvents: { orderBy: { timestamp: 'asc' } } },
         });
 
         if (!raw) return null;
@@ -44,7 +44,7 @@ export class PrismaMatchRepository implements MatchRepository {
     async findByExternalId(externalId: string): Promise<Match | null> {
         const raw = await this.prisma.match.findUnique({
             where: { externalId },
-            include: { killEvents: true },
+            include: { killEvents: { orderBy: { timestamp: 'asc' } } },
         });
 
         if (!raw) return null;
@@ -54,7 +54,7 @@ export class PrismaMatchRepository implements MatchRepository {
 
     async findAll(): Promise<Match[]> {
         const raw = await this.prisma.match.findMany({
-            include: { killEvents: true },
+            include: { killEvents: { orderBy: { timestamp: 'asc' } } },
             orderBy: { startedAt: 'desc' },
         });
 
