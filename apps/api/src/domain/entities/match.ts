@@ -1,6 +1,8 @@
 import { KillEvent } from './kill-event';
 
 const MAX_PLAYERS_PER_MATCH = 20;
+const FRENZY_KILLS = 5;
+const FRENZY_WINDOW_MS = 60_000;
 
 interface PlayerStatsAccumulator {
     kills: number;
@@ -16,6 +18,11 @@ export interface PlayerMatchStats {
     deaths: number;
     preferredWeapon: string | null;
     killStreak: number;
+}
+
+export interface Award {
+    name: string;
+    playerName: string;
 }
 
 export class Match {
@@ -119,6 +126,41 @@ export class Match {
                 };
             })
             .sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
+    }
+
+    getAwards(): Award[] {
+        const awards: Award[] = [];
+
+        // Undefeated: winner with 0 deaths
+        const winner = this.getWinner();
+        if (winner && winner.deaths === 0 && winner.kills > 0) {
+            awards.push({ name: 'Undefeated', playerName: winner.playerName });
+        }
+
+        // Frenzy: player with 5+ kills within a 1-minute window
+        const killsByPlayer = new Map<string, Date[]>();
+        for (const event of this.killEvents) {
+            if (event.isWorldKill) continue;
+            const timestamps = killsByPlayer.get(event.killer) ?? [];
+            timestamps.push(event.timestamp);
+            killsByPlayer.set(event.killer, timestamps);
+        }
+
+        for (const [playerName, timestamps] of killsByPlayer) {
+            if (timestamps.length < FRENZY_KILLS) continue;
+
+            for (let i = 0; i <= timestamps.length - FRENZY_KILLS; i++) {
+                const windowStart = timestamps[i];
+                const windowEnd = timestamps[i + FRENZY_KILLS - 1];
+
+                if (windowEnd.getTime() - windowStart.getTime() <= FRENZY_WINDOW_MS) {
+                    awards.push({ name: 'Frenzy', playerName });
+                    break;
+                }
+            }
+        }
+
+        return awards;
     }
 
     getWinner(): PlayerMatchStats | null {

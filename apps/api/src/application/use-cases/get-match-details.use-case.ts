@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { MatchNotFoundError } from '../../domain/errors/match-not-found.error';
 import type { MatchRepository } from '../../domain/repositories/match.repository';
-import { PlayerMatchStats } from '../../domain/entities/match';
+import { PlayerMatchStats, Award } from '../../domain/entities/match';
 import { INJECTION_TOKENS } from '../../infrastructure/di/injection-tokens';
 
 export interface GetMatchDetailsInput {
@@ -22,6 +22,7 @@ export interface GetMatchDetailsOutput {
     endedAt: Date | null;
     ranking: PlayerMatchStats[];
     killEvents: KillEventOutput[];
+    awards: Award[];
 }
 
 @Injectable()
@@ -50,6 +51,7 @@ export class GetMatchDetailsUseCase {
                 weapon: event.weapon,
                 isWorldKill: event.isWorldKill,
             })),
+            awards: match.getAwards(),
         };
     }
 }

@@ -199,6 +199,79 @@ describe('Match', () => {
         });
     });
 
+    describe('getAwards', () => {
+        it('should award Undefeated when winner has 0 deaths', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const awards = match.getAwards();
+
+            expect(awards).toContainEqual({ name: 'Undefeated', playerName: 'Roman' });
+        });
+
+        it('should not award Undefeated when winner has deaths', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Nick', victim: 'Roman', weapon: 'AK47' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const awards = match.getAwards();
+
+            expect(awards.find((a) => a.name === 'Undefeated')).toBeUndefined();
+        });
+
+        it('should award Frenzy when player gets 5 kills within 1 minute', () => {
+            const base = new Date(2020, 0, 1, 12, 0, 0);
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime()), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 10_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 20_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 30_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 50_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const awards = match.getAwards();
+
+            expect(awards).toContainEqual({ name: 'Frenzy', playerName: 'Roman' });
+        });
+
+        it('should not award Frenzy when 5 kills are spread over more than 1 minute', () => {
+            const base = new Date(2020, 0, 1, 12, 0, 0);
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime()), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 20_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 40_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 60_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 80_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const awards = match.getAwards();
+
+            expect(awards.find((a) => a.name === 'Frenzy')).toBeUndefined();
+        });
+
+        it('should return both awards when conditions are met', () => {
+            const base = new Date(2020, 0, 1, 12, 0, 0);
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime()), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 10_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 20_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 30_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(base.getTime() + 40_000), killer: 'Roman', victim: 'Nick', weapon: 'M16' }));
+
+            const awards = match.getAwards();
+
+            expect(awards).toHaveLength(2);
+            expect(awards).toContainEqual({ name: 'Undefeated', playerName: 'Roman' });
+            expect(awards).toContainEqual({ name: 'Frenzy', playerName: 'Roman' });
+        });
+
+        it('should return empty array for match with no kill events', () => {
+            expect(match.getAwards()).toEqual([]);
+        });
+
+        it('should return empty array for match with only WORLD kills', () => {
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'Nick', weapon: 'DROWN' }));
+            match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'WORLD', victim: 'Roman', weapon: 'DROWN' }));
+
+            expect(match.getAwards()).toEqual([]);
+        });
+    });
+
     describe('getWinner', () => {
         it('should return the player with most kills', () => {
             match.addKillEvent(new KillEvent({ timestamp: new Date(), killer: 'Roman', victim: 'Marcus', weapon: 'M16' }));

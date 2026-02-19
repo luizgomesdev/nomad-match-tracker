@@ -34,6 +34,7 @@ describe('GetMatchDetailsUseCase', () => {
         expect(result.killEvents[0].killer).toBe('Roman');
         expect(result.killEvents[0].victim).toBe('Nick');
         expect(result.endedAt).not.toBeNull();
+        expect(result.awards).toContainEqual({ name: 'Undefeated', playerName: 'Roman' });
     });
 
     it('should throw MatchNotFoundError when match does not exist', async () => {
