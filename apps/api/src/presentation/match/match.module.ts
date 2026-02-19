@@ -5,6 +5,7 @@ import { PrismaMatchRepository } from '../../infrastructure/persistence/prisma/r
 import { ListMatchesUseCase } from '../../application/use-cases/list-matches.use-case';
 import { GetMatchDetailsUseCase } from '../../application/use-cases/get-match-details.use-case';
 import { GetMatchRankingUseCase } from '../../application/use-cases/get-match-ranking.use-case';
+import { GetGlobalRankingUseCase } from '../../application/use-cases/get-global-ranking.use-case';
 
 @Module({
     controllers: [MatchController],
@@ -13,6 +14,7 @@ import { GetMatchRankingUseCase } from '../../application/use-cases/get-match-ra
         ListMatchesUseCase,
         GetMatchDetailsUseCase,
         GetMatchRankingUseCase,
+        GetGlobalRankingUseCase,
     ],
 })
 export class MatchModule {}

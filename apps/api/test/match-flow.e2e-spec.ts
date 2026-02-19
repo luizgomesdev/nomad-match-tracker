@@ -143,4 +143,39 @@ describe('Match Flow (e2e)', () => {
             expect(response.body.error).toBe('MatchNotFoundError');
         });
     });
+
+    describe('GET /api/matches/ranking/global', () => {
+        it('should return 200 with global ranking after upload', async () => {
+            await request(app.getHttpServer())
+                .post('/api/logs/upload')
+                .attach('file', Buffer.from(logFixture), 'log.txt');
+
+            const response = await request(app.getHttpServer())
+                .get('/api/matches/ranking/global')
+                .expect(200);
+
+            expect(response.body.statusCode).toBe(200);
+            expect(response.body.data.ranking).toBeDefined();
+            expect(response.body.data.ranking.length).toBeGreaterThan(0);
+            expect(response.body.data.ranking[0].position).toBe(1);
+            expect(response.body.data.ranking[0].totalKills).toBeDefined();
+            expect(response.body.data.ranking[0].totalDeaths).toBeDefined();
+            expect(response.body.data.ranking[0].matchesPlayed).toBeDefined();
+
+            const kills = response.body.data.ranking.map(
+                (r: { totalKills: number }) => r.totalKills,
+            );
+            const sorted = [...kills].sort((a: number, b: number) => b - a);
+            expect(kills).toEqual(sorted);
+        });
+
+        it('should return 200 with empty ranking when no matches exist', async () => {
+            const response = await request(app.getHttpServer())
+                .get('/api/matches/ranking/global')
+                .expect(200);
+
+            expect(response.body.statusCode).toBe(200);
+            expect(response.body.data.ranking).toEqual([]);
+        });
+    });
 });

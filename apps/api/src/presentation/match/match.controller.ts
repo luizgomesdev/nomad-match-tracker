@@ -2,6 +2,7 @@ import { Controller, Get, Param, HttpStatus } from '@nestjs/common';
 import { ListMatchesUseCase } from '../../application/use-cases/list-matches.use-case';
 import { GetMatchDetailsUseCase } from '../../application/use-cases/get-match-details.use-case';
 import { GetMatchRankingUseCase } from '../../application/use-cases/get-match-ranking.use-case';
+import { GetGlobalRankingUseCase } from '../../application/use-cases/get-global-ranking.use-case';
 
 @Controller('api/matches')
 export class MatchController {
@@ -9,6 +10,7 @@ export class MatchController {
         private readonly listMatches: ListMatchesUseCase,
         private readonly getMatchDetails: GetMatchDetailsUseCase,
         private readonly getMatchRanking: GetMatchRankingUseCase,
+        private readonly getGlobalRanking: GetGlobalRankingUseCase,
     ) {}
 
     @Get()
@@ -19,6 +21,16 @@ export class MatchController {
             statusCode: HttpStatus.OK,
             data: result.matches,
             meta: { total: result.total },
+        };
+    }
+
+    @Get('ranking/global')
+    async globalRanking() {
+        const result = await this.getGlobalRanking.execute();
+
+        return {
+            statusCode: HttpStatus.OK,
+            data: result,
         };
     }
 
